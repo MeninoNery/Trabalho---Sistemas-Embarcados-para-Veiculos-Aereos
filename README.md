@@ -58,19 +58,21 @@ Assim, uma das alterações foi o erro entre a gravidade medida e a estimada ent
 Corpo x = nariz, y = direita, z = para baixo; Euler ZYX; φ > 0 asa direita desce, θ > 0 nariz sobe, ψ > 0 horário. `gyro_roll/pitch/yaw` são p, q, r. Isso é consistente com o original: ele integra `angle_roll += gyro_roll` e usa `θ̇ = q − rφ`, `φ̇ ≈ p + rθ`, exatamente a linearização da cinemática de Euler. O acelerômetro do firmware mede **força específica** em eixos remapeados pela EEPROM: `x(nariz)=acc_y`, `y(direita)=acc_x`, `z(baixo)=acc_z`. As fórmulas do original (`pitch = asin(acc_y/|a|)`, `roll = −asin(acc_x/|a|)`) só são consistentes com isso, e a simulação confirma: o original, alimentado com acelerômetro gerado nessa convenção, rastreia a verdade; com sinais trocados ele divergiria.
 
 ### 4.2 Cinemática
-![Cinemática](figura01.png)
 
+![Cinética](images/figura01.png)
 O quatérnio (escalar primeiro, corpo→inercial) evita `tan θ` e `1/cos θ`; as taxas de Euler correspondentes (`φ̇ = p + (q sinφ + r cosφ) tanθ`, etc.) são recuperadas por derivação e só divergem em θ = ±90°. Verifiquei numericamente (passo de 0,1 ms) que quatérnio e cinemática de Euler coincidem em φ e θ.
 
 ### 4.3 Realimentação do acelerômetro (Mahony)
 Gravidade estimada no corpo a partir de **q**, e medida a partir do acelerômetro (unitária, apontando para baixo):
 
-![Cinemática](figura02.png)
+
+![Realimentação do acaelerômetro](images/figura02.png)
 
 **Sinal:** um vetor inercial fixo visto do corpo obedece $\dot{\mathbf v}=-\boldsymbol\omega\times\mathbf v$; para girar **v** em direção a **m** é preciso $\boldsymbol\omega\propto\mathbf m\times\mathbf v$. O teste `test_ahrs.c` confirma: partindo de 30° de erro, o estimador converge para a gravidade medida (e divergiria se o sinal estivesse errado). `|a_z|` assume que o auto-level nunca opera de cabeça para baixo, a mesma hipótese implícita no `asin()` do original.
 
 ### 4.4 Discretização e normalização 
-![Cinemática](figura03.png)
+
+![Discretização e normalização](images/figura03.png)
 
 Após cada passo $\lVert\mathbf q\rVert^2=1+\varepsilon$ com $\varepsilon\approx(\omega\Delta t/2)^2\lesssim3\times10^{-4}$ (até 500 °/s). Em vez de $1/\sqrt{n}$ usa-se um passo de Newton, $\mathbf q\leftarrow\mathbf q\,(3-n)/2$, com erro $\approx\tfrac38\varepsilon^2\approx3\times10^{-8}$ (abaixo do épsilon de `float`). Economiza `sqrt`+divisão ≈ 88 µs por ciclo. **Teste:** 10 min a 250 Hz com taxas aleatórias de até 500 °/s: $\lvert\,\lVert\mathbf q\rVert^2-1\rvert_{max}=7\times10^{-7}$ (com $1/\sqrt n$ exato: $3{,}6\times10^{-7}$).
 
@@ -79,7 +81,8 @@ O filtro original corrige 0,0004 do erro a cada 4 ms, ou seja, 0,1 s⁻¹ ⇒ **
 
 ### 4.6 Extração de φ, θ e o que isso significa para *gimbal lock*
 
-![Extração](figura04.png)
+
+![Extração](images/figura04.png)
 
 
 
