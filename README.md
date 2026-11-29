@@ -67,8 +67,7 @@ Assim, uma das alterações foi o erro entre a gravidade medida e a estimada ent
 Corpo x = nariz, y = direita, z = para baixo; Euler ZYX; φ > 0 asa direita desce, θ > 0 nariz sobe, ψ > 0 horário. `gyro_roll/pitch/yaw` são p, q, r. Isso é consistente com o original: ele integra `angle_roll += gyro_roll` e usa `θ̇ = q − rφ`, `φ̇ ≈ p + rθ`, exatamente a linearização da cinemática de Euler. O acelerômetro do firmware mede **força específica** em eixos remapeados pela EEPROM: `x(nariz)=acc_y`, `y(direita)=acc_x`, `z(baixo)=acc_z`. As fórmulas do original (`pitch = asin(acc_y/|a|)`, `roll = −asin(acc_x/|a|)`) só são consistentes com isso, e a simulação confirma: o original, alimentado com acelerômetro gerado nessa convenção, rastreia a verdade; com sinais trocados ele divergiria.
 
 ### 4.2 Cinemática
-$$\dot{\mathbf q}=\tfrac12\,\mathbf q\otimes[0,\;p,\;q,\;r]^\top=\tfrac12\,\Omega(\boldsymbol\omega)\,\mathbf q,\qquad
-\Omega=\begin{bmatrix}0&-p&-q&-r\\p&0&r&-q\\q&-r&0&p\\r&q&-p&0\end{bmatrix}$$
+![Cinemática](figura01.png)
 
 O quatérnio (escalar primeiro, corpo→inercial) evita `tan θ` e `1/cos θ`; as taxas de Euler correspondentes (`φ̇ = p + (q sinφ + r cosφ) tanθ`, etc.) são recuperadas por derivação e só divergem em θ = ±90°. Verifiquei numericamente (passo de 0,1 ms) que quatérnio e cinemática de Euler coincidem em φ e θ.
 
