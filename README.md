@@ -12,11 +12,6 @@
 3. [Mudanças realizadas](#3-mudanças-realizadas)
 4. [Estimação de atitude: quatérnio + Mahony](#4-estimação-de-atitude-quatérnio--mahony)
 5. [Conclusão](#9-conclusão)
-6. [Limitações](#10-limitações)
-7. [Como reproduzir, compilar e validar em bancada](#11-como-reproduzir-compilar-e-validar-em-bancada)
-8. [Atribuições e referências](#12-atribuições-e-referências)
-- [Apêndice A — Correções à versão anterior do relatório](#apêndice-a--correções-à-versão-anterior-do-relatório)
-
 ---
 
 ## 1. Estrutura do repositório
