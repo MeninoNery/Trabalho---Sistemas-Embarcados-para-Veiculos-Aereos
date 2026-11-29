@@ -60,12 +60,11 @@ Ganhos do Mahony: `AHRS_KP = 0,10` (equivale ao filtro complementar original, τ
 
 ## 4. Estimação de atitude: quatérnio + Mahony
 
-![arquitetura](figuras/fig_arquitetura.png)
+Na primeira versão do código o filtro complementava apenas na saída: o acelerômetro não corrigia o quatérnio, que derivava com o bias do giroscópio.<br>
+Assim, uma das alterações foi o erro entre a gravidade medida e a estimada entra na taxa angular antes da integração.*
 
-*Figura 1 — (a) a versão da primeira entrega aplicava o filtro complementar só na saída: o acelerômetro nunca corrigia o quatérnio, que derivava com o bias do giroscópio. (b) Proposta: o erro entre a gravidade medida e a estimada entra na taxa angular antes da integração.*
-
-### 4.1 Convenções (extraídas do código original, não assumidas)
-Corpo x = nariz, y = direita, z = para baixo; Euler ZYX; φ > 0 asa direita desce, θ > 0 nariz sobe, ψ > 0 horário. `gyro_roll/pitch/yaw` são p, q, r. Isso é consistente com o original: ele integra `angle_roll += gyro_roll` e usa `θ̇ = q − rφ`, `φ̇ ≈ p + rθ`, exatamente a linearização da cinemática de Euler. O acelerômetro do firmware mede **força específica** em eixos remapeados pela EEPROM: `x(nariz)=acc_y`, `y(direita)=acc_x`, `z(baixo)=acc_z`. As fórmulas do original (`pitch = asin(acc_y/|a|)`, `roll = −asin(acc_x/|a|)`) só são consistentes com isso, e a simulação (§6.2) confirma: o original, alimentado com acelerômetro gerado nessa convenção, rastreia a verdade; com sinais trocados ele divergiria.
+### 4.1 Convenções 
+Corpo x = nariz, y = direita, z = para baixo; Euler ZYX; φ > 0 asa direita desce, θ > 0 nariz sobe, ψ > 0 horário. `gyro_roll/pitch/yaw` são p, q, r. Isso é consistente com o original: ele integra `angle_roll += gyro_roll` e usa `θ̇ = q − rφ`, `φ̇ ≈ p + rθ`, exatamente a linearização da cinemática de Euler. O acelerômetro do firmware mede **força específica** em eixos remapeados pela EEPROM: `x(nariz)=acc_y`, `y(direita)=acc_x`, `z(baixo)=acc_z`. As fórmulas do original (`pitch = asin(acc_y/|a|)`, `roll = −asin(acc_x/|a|)`) só são consistentes com isso, e a simulação confirma: o original, alimentado com acelerômetro gerado nessa convenção, rastreia a verdade; com sinais trocados ele divergiria.
 
 ### 4.2 Cinemática
 $$\dot{\mathbf q}=\tfrac12\,\mathbf q\otimes[0,\;p,\;q,\;r]^\top=\tfrac12\,\Omega(\boldsymbol\omega)\,\mathbf q,\qquad
