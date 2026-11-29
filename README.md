@@ -1,8 +1,8 @@
 **Disciplina:** Sistemas Embarcados para Veículos Aéreos <br><br>
-**Integrantes:** <br>· Felipe Oliveira Medeiros - 15698560<br>·
+**Integrantes:** <br>· Felipe Oliveira Medeiros - felpsoliveiram - 15698560<br>·
                   Guilherme Nery Oliveira - 15495230<br>·
-                  Isabela Floriano - 15554649<br>·
-                  Nathália Christine de Paula Araújo - 15650935
+                  Isabela Floriano - isafloriano05 - 15554649<br>·
+                  Nathália Christine de Paula Araújo - nathaliaaraujo05 - 15650935
 
 
 
