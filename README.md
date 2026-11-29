@@ -74,15 +74,13 @@ O quatérnio (escalar primeiro, corpo→inercial) evita `tan θ` e `1/cos θ`; a
 ### 4.3 Realimentação do acelerômetro (Mahony)
 Gravidade estimada no corpo a partir de **q**, e medida a partir do acelerômetro (unitária, apontando para baixo):
 
-$$\mathbf v=\begin{bmatrix}2(q_1q_3-q_0q_2)\\2(q_0q_1+q_2q_3)\\1-2(q_1^2+q_2^2)\end{bmatrix}=\begin{bmatrix}-\sin\theta\\\sin\phi\cos\theta\\\cos\phi\cos\theta\end{bmatrix},\qquad
-\mathbf m=\frac{-[a_y,\;a_x,\;|a_z|]^\top}{\lVert\mathbf a\rVert}$$
-
-$$\mathbf e=\mathbf m\times\mathbf v,\qquad \boldsymbol\omega'=\boldsymbol\omega+K_p\,\mathbf e+K_i\!\int\!\mathbf e\,dt$$
+![Cinemática](figura02.png)
 
 **Sinal:** um vetor inercial fixo visto do corpo obedece $\dot{\mathbf v}=-\boldsymbol\omega\times\mathbf v$; para girar **v** em direção a **m** é preciso $\boldsymbol\omega\propto\mathbf m\times\mathbf v$. O teste `test_ahrs.c` confirma: partindo de 30° de erro, o estimador converge para a gravidade medida (e divergiria se o sinal estivesse errado). `|a_z|` assume que o auto-level nunca opera de cabeça para baixo, a mesma hipótese implícita no `asin()` do original.
 
-### 4.4 Discretização e normalização (sem `sqrt` nem divisão)
-$$\mathbf q_{k+1}=\mathbf q_k+\tfrac12\,\mathbf q_k\otimes[0,\boldsymbol\omega']\,\Delta t\qquad(\Delta t=4\,\text{ms})$$
+### 4.4 Discretização e normalização 
+![Cinemática](figura03.png)
+
 Após cada passo $\lVert\mathbf q\rVert^2=1+\varepsilon$ com $\varepsilon\approx(\omega\Delta t/2)^2\lesssim3\times10^{-4}$ (até 500 °/s). Em vez de $1/\sqrt{n}$ usa-se um passo de Newton, $\mathbf q\leftarrow\mathbf q\,(3-n)/2$, com erro $\approx\tfrac38\varepsilon^2\approx3\times10^{-8}$ (abaixo do épsilon de `float`). Economiza `sqrt`+divisão ≈ 88 µs por ciclo. **Teste:** 10 min a 250 Hz com taxas aleatórias de até 500 °/s: $\lvert\,\lVert\mathbf q\rVert^2-1\rvert_{max}=7\times10^{-7}$ (com $1/\sqrt n$ exato: $3{,}6\times10^{-7}$).
 
 ### 4.5 Escolha dos ganhos
